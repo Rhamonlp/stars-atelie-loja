@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stars & Ateliê — Joias em micro crochê</title>
+<meta name="description" content="Brincos e pingentes artesanais em micro crochê feitos em Minaçu-GO. Envio para todo o Brasil pelos Correios.">
+<link rel="icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+  <a class="marca" href="#loja" aria-label="Stars & Ateliê — início">
+    <img src="img/logo.jpg" alt="" width="48" height="48">
+    <span><b>Stars & Ateliê</b><small>arte em micro crochê</small></span>
+  </a>
+  <nav class="menu">
+    <a href="#loja">Loja</a>
+    <a href="#admin" id="lnkAdmin" hidden>Painel</a>
+    <a href="#conta" id="lnkConta">Entrar</a>
+    <button class="btn-carrinho" id="abrirCarrinho" aria-label="Abrir carrinho">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span id="qtdCarrinho">0</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- LOJA -->
+  <section id="v-loja" class="vista">
+    <div class="hero">
+      <div class="hero-txt">
+        <p class="sobre">Minaçu-GO · envio para todo o Brasil</p>
+        <h1>Linha e agulha que viram joias</h1>
+        <p>Brincos e pingentes em micro crochê, leves na orelha, com metais em aço inoxidável. Cada peça é feita à mão, uma de cada vez.</p>
+        <form class="cep-rapido" id="formCepHero">
+          <label for="cepHero">Quanto custa o frete até você?</label>
+          <div class="linha">
+            <input id="cepHero" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+            <button class="btn">Calcular</button>
+          </div>
+          <div id="resCepHero" class="res-frete" aria-live="polite"></div>
+        </form>
+      </div>
+      <figure class="hero-foto">
+        <img src="img/colecao.jpg" alt="Brincos de rosa vermelha e girassol em micro crochê">
+      </figure>
+    </div>
+
+    <div class="secao-titulo">
+      <h2>Peças disponíveis</h2>
+      <input id="busca" type="search" placeholder="Buscar peça…" aria-label="Buscar peça">
+    </div>
+    <div id="grade" class="grade"><p class="vazio">Carregando peças…</p></div>
+  </section>
+
+  <!-- ENTRAR / CADASTRAR -->
+  <section id="v-entrar" class="vista" hidden>
+    <div class="cartao estreito">
+      <div class="abas" role="tablist">
+        <button role="tab" class="aba ativa" data-aba="login">Entrar</button>
+        <button role="tab" class="aba" data-aba="cadastro">Criar conta</button>
+      </div>
+      <p id="msgEntrar" class="aviso" hidden></p>
+
+      <form id="formLogin" class="form">
+        <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+        <label>Senha<input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>
+        <button class="btn grande">Entrar</button>
+        <button type="button" class="link" id="esqueciSenha">Esqueci minha senha</button>
+      </form>
+
+      <form id="formCadastro" class="form" hidden>
+        <div class="foto-campo">
+          <img id="prevFotoCad" class="avatar grande" src="" alt="" hidden>
+          <label class="btn leve">Foto (opcional)<input type="file" name="foto" accept="image/*" hidden></label>
+        </div>
+        <div class="duas">
+          <label>Nome completo<input name="nome" required autocomplete="name"></label>
+          <label>Apelido<input name="apelido" required placeholder="Como quer ser chamada(o)"></label>
+        </div>
+        <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+        <label>Senha<input type="password" name="senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+        <label>Telefone / WhatsApp<input name="telefone" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000"></label>
+        <fieldset class="endereco">
+          <legend>Endereço de entrega</legend>
+          <div class="duas">
+            <label>CEP<input name="cep" required inputmode="numeric" maxlength="9" class="cep-auto"></label>
+            <label>Número<input name="numero" required></label>
+          </div>
+          <label>Rua<input name="rua" required></label>
+          <label>Complemento<input name="complemento"></label>
+          <div class="tres">
+            <label>Bairro<input name="bairro" required></label>
+            <label>Cidade<input name="cidade" required></label>
+            <label>UF<input name="uf" required maxlength="2"></label>
+          </div>
+        </fieldset>
+        <button class="btn grande">Criar minha conta</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTA -->
+  <section id="v-conta" class="vista" hidden>
+    <div class="conta-grade">
+      <form id="formPerfil" class="cartao form">
+        <div class="perfil-topo">
+          <img id="fotoPerfil" class="avatar grande" alt="">
+          <div>
+            <h2 id="saudacao">Minha conta</h2>
+            <label class="btn leve pequeno">Trocar foto<input type="file" id="inFotoPerfil" accept="image/*" hidden></label>
+            <button type="button" class="link" id="removerFoto">Remover foto</button>
+          </div>
+        </div>
+        <div class="duas">
+          <label>Nome completo<input name="nome" required></label>
+          <label>Apelido<input name="apelido" required></label>
+        </div>
+        <label>E-mail<input name="email" disabled></label>
+        <label>Telefone / WhatsApp<input name="telefone" inputmode="tel"></label>
+        <fieldset class="endereco">
+          <legend>Endereço de entrega</legend>
+          <div class="duas">
+            <label>CEP<input name="cep" required inputmode="numeric" maxlength="9" class="cep-auto"></label>
+            <label>Número<input name="numero" required></label>
+          </div>
+          <label>Rua<input name="rua" required></label>
+          <label>Complemento<input name="complemento"></label>
+          <div class="tres">
+            <label>Bairro<input name="bairro" required></label>
+            <label>Cidade<input name="cidade" required></label>
+            <label>UF<input name="uf" required maxlength="2"></label>
+          </div>
+        </fieldset>
+        <div class="acoes">
+          <button class="btn">Salvar dados</button>
+          <button type="button" class="btn leve" id="sair">Sair</button>
+        </div>
+        <div id="virarAdmin" class="aviso" hidden>
+          A loja ainda não tem administradora. Se esta é a conta da dona da loja, ative o painel:
+          <button type="button" class="btn pequeno" id="btnVirarAdmin">Ativar painel de administração</button>
+        </div>
+      </form>
+      <div class="cartao">
+        <h2>Meus pedidos</h2>
+        <div id="meusPedidos"><p class="vazio">Nenhum pedido ainda.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="v-admin" class="vista" hidden>
+    <div class="secao-titulo">
+      <h2>Painel da loja</h2>
+      <div class="abas" role="tablist">
+        <button class="aba ativa" data-adm="produtos">Produtos</button>
+        <button class="aba" data-adm="pedidos">Pedidos</button>
+        <button class="aba" data-adm="frete">Frete</button>
+        <button class="aba" data-adm="config">Pagamento</button>
+      </div>
+    </div>
+
+    <div id="adm-produtos" class="adm-painel">
+      <button class="btn" id="novoProduto">+ Adicionar produto</button>
+      <div id="listaAdm" class="lista-adm"></div>
+    </div>
+
+    <div id="adm-pedidos" class="adm-painel" hidden>
+      <div id="pedidosAdm"></div>
+    </div>
+
+    <div id="adm-frete" class="adm-painel" hidden>
+      <p class="nota">Sem contrato com os Correios, o frete é calculado por esta tabela (saindo de Minaçu-GO, pacote de até 300 g). Ajuste os valores conforme o que você paga na agência. Com contrato, configure as credenciais no Supabase e o site passa a usar a API oficial dos Correios automaticamente.</p>
+      <div class="scroll"><table class="tabela" id="tabFrete">
+        <thead><tr><th>Região</th><th>PAC (R$)</th><th>Prazo PAC</th><th>SEDEX (R$)</th><th>Prazo SEDEX</th><th>+ a cada 100 g</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <button class="btn" id="salvarFrete">Salvar tabela</button>
+    </div>
+
+    <div id="adm-config" class="adm-painel" hidden>
+      <form id="formConfig" class="cartao form estreito">
+        <label>WhatsApp da loja (com DDI e DDD)<input name="whatsapp" inputmode="numeric" required></label>
+        <label>Chave Pix (aparece para a cliente ao finalizar)<input name="chave_pix"></label>
+        <label>CEP de origem dos envios<input name="cep_origem" inputmode="numeric" maxlength="9" required></label>
+        <button class="btn">Salvar</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <img src="img/logo.jpg" alt="" width="56" height="56">
+  <p><b>Stars & Ateliê</b> · Minaçu-GO<br>Encomendas e peças personalizadas: <a id="zapRodape" href="https://wa.me/5562981933111">WhatsApp (62) 98193-3111</a> · <a href="https://www.instagram.com/stars.atelie_/">@stars.atelie_</a></p>
+</footer>
+
+<!-- CARRINHO -->
+<aside id="carrinho" class="gaveta" aria-label="Carrinho" hidden>
+  <div class="gaveta-topo">
+    <h2>Seu carrinho</h2>
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+  </div>
+  <div id="itensCarrinho" class="itens"></div>
+  <div class="gaveta-pe" id="peCarrinho">
+    <form id="formCepCarrinho" class="cep-rapido">
+      <label for="cepCarrinho">CEP de entrega</label>
+      <div class="linha">
+        <input id="cepCarrinho" inputmode="numeric" placeholder="00000-000" maxlength="9">
+        <button class="btn leve">Calcular frete</button>
+      </div>
+    </form>
+    <div id="opcoesFrete" class="opcoes-frete" aria-live="polite"></div>
+    <dl class="totais">
+      <div><dt>Produtos</dt><dd id="tSub">R$ 0,00</dd></div>
+      <div><dt>Frete</dt><dd id="tFrete">—</dd></div>
+      <div class="total"><dt>Total</dt><dd id="tTotal">R$ 0,00</dd></div>
+    </dl>
+    <button class="btn grande" id="finalizar">Finalizar compra</button>
+    <p id="msgCarrinho" class="erro" aria-live="polite"></p>
+  </div>
+</aside>
+<div id="veu" class="veu" hidden></div>
+
+<!-- MODAIS -->
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-caixa" id="modalCaixa"></div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

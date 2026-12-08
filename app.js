@@ -471,7 +471,7 @@ $("#btnVirarAdmin").onclick = async () => {
 $$("[data-adm]").forEach(b => b.onclick = () => {
   $$("[data-adm]").forEach(x => x.classList.toggle("ativa", x === b));
   $$(".adm-painel").forEach(p => (p.hidden = p.id !== "adm-" + b.dataset.adm));
-  ({ produtos: renderListaAdm, pedidos: renderPedidosAdm, frete: renderFreteAdm, config: renderConfigAdm })[b.dataset.adm]();
+  ({ produtos: renderListaAdm, pedidos: renderPedidosAdm, frete: renderFreteAdm, config: renderConfigAdm, equipe: renderEquipe })[b.dataset.adm]();
 });
 function renderAdmin() { $("[data-adm].ativa").click(); }
 function renderListaAdm() {
@@ -584,6 +584,32 @@ $("#formConfig").onsubmit = async e => {
   if (error) return toast("Não foi possível salvar.");
   st.config = { ...st.config, ...d }; atualizarZap(); toast("Configurações salvas");
 };
+async function renderEquipe() {
+  const box = $("#listaAdmins"); box.innerHTML = `<p class="vazio">Carregando…</p>`;
+  const { data, error } = await sb.rpc("listar_admins");
+  if (error) { box.innerHTML = `<p class="erro">Não foi possível carregar os administradores.</p>`; return; }
+  box.innerHTML = data.map(a => `<div class="item-adm">
+    <img class="avatar" src="logo.jpg" alt="" style="width:48px;height:48px">
+    <div class="info"><b>${esc(a.nome || a.email)}${a.sou_eu ? " (você)" : ""}</b><span>${esc(a.email)} · desde ${new Date(a.desde).toLocaleDateString("pt-BR")}</span></div>
+    <div class="bts">${a.sou_eu ? "" : `<button class="btn perigo pequeno" data-rm="${esc(a.user_id)}" data-nome="${esc(a.nome || a.email)}">Remover</button>`}</div>
+  </div>`).join("");
+}
+$("#formAdmin").onsubmit = async e => {
+  e.preventDefault(); const f = e.target, b = $("button", f); $("#admErro").textContent = ""; b.disabled = true;
+  const { data, error } = await sb.rpc("adicionar_admin", { p_email: f.email.value.trim() });
+  b.disabled = false;
+  if (error) return ($("#admErro").textContent = "Não foi possível adicionar agora.");
+  if (data === "nao_encontrado") return ($("#admErro").textContent = "Não há conta com esse e-mail. Peça para a pessoa se cadastrar na loja primeiro.");
+  if (data === "ja_admin") return ($("#admErro").textContent = "Essa conta já é administradora.");
+  f.reset(); toast("Administrador adicionado"); renderEquipe();
+};
+$("#listaAdmins").addEventListener("click", async e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  if (!(await confirmar(`Remover ${b.dataset.nome} dos administradores? A conta continua existindo como cliente.`, "Remover"))) return;
+  const { data, error } = await sb.rpc("remover_admin", { p_user: b.dataset.rm });
+  if (error || data !== "ok") return toast("Não foi possível remover.");
+  toast("Administrador removido"); renderEquipe();
+});
 function atualizarZap() { const n = soDig(st.config?.whatsapp); if (n) ["#zapRodape", "#lnkEncomenda", "#btnBannerZap"].forEach(s => ($(s).href = "https://wa.me/" + n)); }
 
 /* ---------- banners ---------- */

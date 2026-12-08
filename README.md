@@ -3,7 +3,7 @@
 Site estático (HTML/CSS/JS) conectado ao Supabase (projeto `stars-atelie-loja`).
 
 ## Publicar na Vercel
-1. Crie um repositório no GitHub e envie esta pasta inteira (index.html, app.js, style.css, config.js, img/, vendor/).
+1. Crie um repositório no GitHub e envie todos os arquivos desta pasta (todos ficam na raiz, sem subpastas).
 2. Em vercel.com → Add New → Project → importe o repositório.
 3. Framework Preset: **Other**. Sem comando de build. Output Directory: deixe em branco (raiz). Clique em Deploy.
 

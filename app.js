@@ -6,10 +6,10 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const soDig = v => String(v ?? "").replace(/\D/g, "");
 const fmtCep = v => { const d = soDig(v).slice(0, 8); return d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d; };
-const foto = p => (p && p.foto_url) || "img/logo.jpg";
-const safeUrl = u => (u && (/^https:\/\//.test(u) || /^\/?img\//.test(u))) ? u : "img/logo.jpg";
+const foto = p => (p && p.foto_url) || "logo.jpg";
+const safeUrl = u => (u && (/^https:\/\//.test(u) || /^\/?[\w-]+\.(jpe?g|png|webp)$/.test(u))) ? u : "logo.jpg";
 
-const st = { sessao: null, perfil: null, admin: false, produtos: [], config: null, frete: null, carrinho: {} };
+const st = { cat: "", sessao: null, perfil: null, admin: false, produtos: [], config: null, frete: null, carrinho: {} };
 try { st.carrinho = JSON.parse(localStorage.getItem("stars_carrinho") || "{}") || {}; } catch { st.carrinho = {}; }
 
 function toast(msg, ms = 3200) {
@@ -44,7 +44,8 @@ function rota() {
   if (v === "entrar" && st.sessao) v = "conta";
   if (v === "admin" && !st.admin) v = st.sessao ? "conta" : "entrar";
   VISTAS.forEach(n => ($("#v-" + n).hidden = n !== v));
-  $$(".menu a").forEach(a => a.classList.toggle("atual", a.getAttribute("href") === "#" + v || (v === "entrar" && a.id === "lnkConta")));
+  $$(".categorias a[data-cat]").forEach(a => a.classList.toggle("atual", v === "loja" && a.dataset.cat === st.cat));
+  $("#lnkAdmin").classList.toggle("atual", v === "admin");
   if (v === "conta") renderConta();
   if (v === "admin") renderAdmin();
   window.scrollTo(0, 0);
@@ -58,22 +59,46 @@ async function carregarProdutos() {
   st.produtos = data;
   renderGrade(); renderCarrinho(); if (st.admin) renderListaAdm();
 }
+const CATS = ["Brincos", "Pingentes", "Colares"];
 function renderGrade() {
   const q = $("#busca").value.trim().toLowerCase();
-  const lista = st.produtos.filter(p => p.ativo && (!q || (p.nome + " " + p.descricao).toLowerCase().includes(q)));
+  const ativos = st.produtos.filter(p => p.ativo);
+  const lista = ativos.filter(p => (!st.cat || p.categoria === st.cat) && (!q || (p.nome + " " + p.descricao + " " + p.categoria).toLowerCase().includes(q)));
+  const ord = $("#ordem").value, pr = p => p.preco == null ? Infinity : +p.preco;
+  if (ord === "menor") lista.sort((a, b) => pr(a) - pr(b));
+  if (ord === "maior") lista.sort((a, b) => (b.preco == null ? -1 : +b.preco) - (a.preco == null ? -1 : +a.preco));
+  if (ord === "nome") lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  if (ord === "novos") lista.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  $("#tituloVitrine").textContent = q ? `Resultados para “${$("#busca").value.trim()}”` : (st.cat || "Todos os produtos");
+  $("#contagem").textContent = lista.length + (lista.length === 1 ? " produto" : " produtos");
+  const usadas = [...new Set(ativos.map(p => p.categoria))];
+  $("#chips").innerHTML = usadas.length > 1 ? [["", "Todos"], ...usadas.map(c => [c, c])].map(([v, t]) => `<button class="chip ${st.cat === v ? "on" : ""}" data-chip="${esc(v)}">${esc(t)}</button>`).join("") : "";
+  const novo = Date.now() - 14 * 864e5;
   $("#grade").innerHTML = lista.length ? lista.map(p => {
-    const esgotado = p.estoque === 0;
-    const temPreco = p.preco != null;
+    const esgotado = p.estoque === 0, temPreco = p.preco != null;
+    const selo = esgotado ? `<span class="selo">Esgotado</span>` : (new Date(p.created_at) > novo ? `<span class="selo novo">Novidade</span>` : "");
     return `<article class="peca">
-      <button class="foto" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}"><img src="${esc(safeUrl(foto(p)))}" alt="${esc(p.nome)}" loading="lazy"></button>
+      <button class="foto" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}">${selo}<img src="${esc(safeUrl(foto(p)))}" alt="${esc(p.nome)}" loading="lazy"></button>
       <div class="corpo">
-        <h3>${esc(p.nome)}</h3>
-        ${esgotado ? `<span class="selo">Esgotado — faça sua encomenda</span>` : ""}
-        ${temPreco ? `<span class="preco">${brl(p.preco)}</span>` : `<span class="preco consultar">Preço em breve</span>`}
-        <button class="btn" data-add="${esc(p.id)}" ${!temPreco || esgotado ? "disabled" : ""}>Adicionar ao carrinho</button>
+        <span class="cat">${esc(p.categoria)}</span>
+        <h3 data-ver="${esc(p.id)}">${esc(p.nome)}</h3>
+        ${temPreco ? `<span class="preco">${brl(p.preco)}</span><span class="pix-linha">à vista no Pix</span>` : `<span class="preco consultar">Preço sob consulta</span>`}
+        ${esgotado ? `<button class="btn contorno" data-ver="${esc(p.id)}">Encomendar</button>` : temPreco ? `<button class="btn" data-add="${esc(p.id)}">Comprar</button>` : `<button class="btn contorno" data-ver="${esc(p.id)}">Ver detalhes</button>`}
       </div></article>`;
-  }).join("") : `<p class="vazio">${q ? "Nenhuma peça encontrada." : "Nenhuma peça cadastrada ainda."}</p>`;
+  }).join("") : `<p class="vazio">${q ? "Nenhum produto encontrado para essa busca." : "Nenhum produto nesta categoria ainda."}</p>`;
 }
+$("#ordem").addEventListener("change", renderGrade);
+$("#chips").addEventListener("click", e => { const c = e.target.closest("[data-chip]"); if (c) filtrarCat(c.dataset.chip, false); });
+function filtrarCat(cat, rolar = true) {
+  st.cat = cat; $("#busca").value = ""; renderGrade();
+  $$(".categorias a[data-cat]").forEach(a => a.classList.toggle("atual", a.dataset.cat === cat));
+  if (rolar) setTimeout(() => (cat ? $("#vitrine").scrollIntoView() : window.scrollTo(0, 0)), 30);
+}
+$$(".categorias a[data-cat]").forEach(a => a.addEventListener("click", () => filtrarCat(a.dataset.cat)));
+$("#formBusca").addEventListener("submit", e => {
+  e.preventDefault(); if (location.hash !== "#loja") location.hash = "#loja";
+  st.cat = ""; renderGrade(); setTimeout(() => $("#vitrine").scrollIntoView(), 50);
+});
 $("#busca").addEventListener("input", renderGrade);
 $("#grade").addEventListener("click", e => {
   const a = e.target.closest("[data-add]"); if (a) return adicionar(a.dataset.add);
@@ -82,30 +107,40 @@ $("#grade").addEventListener("click", e => {
 function verProduto(id) {
   const p = st.produtos.find(x => x.id === id); if (!p) return;
   const ok = p.preco != null && p.estoque !== 0;
+  let qtd = 1;
+  const zap = "https://wa.me/" + soDig(st.config?.whatsapp || "5562981933111") + "?text=" + encodeURIComponent("Olá! Tenho interesse no " + p.nome);
   const c = abrirModal(`<div class="det"><img src="${esc(safeUrl(foto(p)))}" alt="${esc(p.nome)}">
-    <div class="info"><h2>${esc(p.nome)}</h2>
-    <p>${esc(p.descricao)}</p>
-    ${p.preco != null ? `<span class="preco" style="font-size:24px;font-weight:800;color:var(--oliva-esc)">${brl(p.preco)}</span>` : `<span class="pequena">Preço em breve — fale com a gente pelo WhatsApp.</span>`}
-    ${p.estoque != null && p.estoque > 0 ? `<span class="pequena">${p.estoque} disponível(is)</span>` : ""}
-    <button class="btn grande" id="mAdd" ${ok ? "" : "disabled"}>Adicionar ao carrinho</button>
-    <form class="cep-rapido" id="mCep"><label for="mCepIn">Calcular frete</label><div class="linha"><input id="mCepIn" inputmode="numeric" placeholder="00000-000" maxlength="9"><button class="btn leve">OK</button></div><div class="res-frete" id="mCepRes"></div></form>
+    <div class="info">
+    <span class="pequena">${esc(p.categoria)}</span>
+    <h2>${esc(p.nome)}</h2>
+    ${p.preco != null ? `<div><span class="preco">${brl(p.preco)}</span><br><span class="pix-linha">à vista no Pix</span></div>` : `<span class="preco consultar">Preço sob consulta</span>`}
+    ${p.estoque === 0 ? `<span class="selo" style="width:max-content">Esgotado</span>` : p.estoque != null ? `<span class="pequena">Restam ${esc(p.estoque)} unidade(s)</span>` : ""}
+    ${ok ? `<div class="qtd-linha"><div class="qtd-box"><button id="mMenos" aria-label="Diminuir">−</button><span id="mQtd">1</span><button id="mMais" aria-label="Aumentar">+</button></div><button class="btn grande" id="mAdd">Comprar</button></div>`
+         : `<a class="btn grande" href="${esc(zap)}" target="_blank" rel="noopener">${p.estoque === 0 ? "Encomendar pelo WhatsApp" : "Consultar pelo WhatsApp"}</a>`}
+    <form class="cep-form" id="mCep"><label for="mCepIn">Calcule o frete e o prazo</label><div class="linha"><input id="mCepIn" inputmode="numeric" placeholder="Digite seu CEP" maxlength="9"><button class="btn contorno">Calcular</button></div><div class="res-frete" id="mCepRes"></div></form>
+    <div class="desc"><b>Descrição</b><p>${esc(p.descricao)}</p></div>
     </div></div>`);
-  $("#mAdd", c).onclick = () => { adicionar(p.id); fecharModal(); };
+  if (ok) {
+    const lim = p.estoque ?? 99;
+    $("#mMenos", c).onclick = () => { qtd = Math.max(1, qtd - 1); $("#mQtd", c).textContent = qtd; };
+    $("#mMais", c).onclick = () => { if (qtd < lim) qtd++; else toast("Só temos " + lim + " desta peça."); $("#mQtd", c).textContent = qtd; };
+    $("#mAdd", c).onclick = () => { for (let i = 0; i < qtd; i++) adicionar(p.id, true); fecharModal(); abrirCarrinho(); };
+  }
   const inp = $("#mCepIn", c); mascaraCep(inp);
   if (st.perfil?.cep) inp.value = fmtCep(st.perfil.cep);
-  $("#mCep", c).onsubmit = e => { e.preventDefault(); freteSimples(inp.value, p.peso_g, $("#mCepRes", c)); };
+  $("#mCep", c).onsubmit = e => { e.preventDefault(); freteSimples(inp.value, p.peso_g * qtd, $("#mCepRes", c)); };
 }
 
 /* ---------- carrinho ---------- */
 function itensCarrinho() {
   return Object.entries(st.carrinho).map(([id, q]) => ({ p: st.produtos.find(x => x.id === id), q })).filter(i => i.p && i.p.ativo && i.p.preco != null);
 }
-function adicionar(id) {
+function adicionar(id, silencioso) {
   const p = st.produtos.find(x => x.id === id); if (!p) return;
   const atual = st.carrinho[id] || 0;
   if (p.estoque != null && atual + 1 > p.estoque) return toast("Só temos " + p.estoque + " desta peça.");
   st.carrinho[id] = atual + 1; salvarCarrinho(); st.frete = null; renderCarrinho();
-  toast(p.nome + " foi para o carrinho");
+  if (!silencioso) toast("✓ " + p.nome + " adicionado ao carrinho");
 }
 function mudarQtd(id, d) {
   const p = st.produtos.find(x => x.id === id);
@@ -119,12 +154,13 @@ const subtotal = () => itensCarrinho().reduce((s, i) => s + Number(i.p.preco) * 
 function renderCarrinho() {
   const itens = itensCarrinho();
   $("#qtdCarrinho").textContent = itens.reduce((s, i) => s + i.q, 0);
+  $("#totalCab").textContent = brl(subtotal());
   $("#itensCarrinho").innerHTML = itens.length ? itens.map(({ p, q }) => `<div class="it">
       <img src="${esc(safeUrl(foto(p)))}" alt="">
       <div><b>${esc(p.nome)}</b><span class="pequena">${brl(p.preco)} cada</span>
         <div class="qtd"><button data-q="-1" data-id="${esc(p.id)}" aria-label="Diminuir">−</button><span>${q}</span><button data-q="1" data-id="${esc(p.id)}" aria-label="Aumentar">+</button></div></div>
       <b class="preco">${brl(p.preco * q)}</b></div>`).join("")
-    : `<p class="vazio">Seu carrinho está vazio. Que tal um girassol? 🌻</p>`;
+    : `<div class="carrinho-vazio"><svg viewBox="0 0 24 24" width="48" height="48"><path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L20 8H6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><b>Seu carrinho está vazio</b><button class="btn" data-fechar>Ver produtos</button></div>`;
   $("#peCarrinho").hidden = !itens.length;
   const sub = subtotal();
   $("#tSub").textContent = brl(sub);
@@ -156,7 +192,7 @@ $("#carrinho").addEventListener("click", e => { if (e.target.closest("[data-fech
 
 /* ---------- frete ---------- */
 function mascaraCep(inp) { inp.addEventListener("input", () => (inp.value = fmtCep(inp.value))); }
-$$("#cepHero, #cepCarrinho").forEach(mascaraCep);
+mascaraCep($("#cepCarrinho"));
 async function consultarFrete(cep, peso) {
   const d = soDig(cep);
   if (d.length !== 8) throw new Error("Digite um CEP com 8 números.");
@@ -176,7 +212,6 @@ async function freteSimples(cep, peso, out) {
       r.opcoes.map(o => `<li><span>${esc(o.servico)} · ${esc(o.prazo)}</span><b>${brl(o.valor)}</b></li>`).join("") + "</ul>";
   } catch (e) { out.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
 }
-$("#formCepHero").onsubmit = e => { e.preventDefault(); freteSimples($("#cepHero").value, 20, $("#resCepHero")); };
 $("#formCepCarrinho").onsubmit = async e => {
   e.preventDefault(); $("#msgCarrinho").textContent = "";
   $("#opcoesFrete").innerHTML = `<span class="pequena">Calculando…</span>`;
@@ -317,7 +352,7 @@ let fotoCadastro = null;
 $("#formCadastro").foto.onchange = e => {
   fotoCadastro = e.target.files[0] || null;
   const pv = $("#prevFotoCad");
-  if (fotoCadastro) { pv.src = URL.createObjectURL(fotoCadastro); pv.hidden = false; } else pv.hidden = true;
+  pv.src = fotoCadastro ? URL.createObjectURL(fotoCadastro) : "logo.jpg";
 };
 $("#formLogin").onsubmit = async e => {
   e.preventDefault(); const f = e.target; const b = $("button", f); b.disabled = true;
@@ -341,7 +376,7 @@ $("#formCadastro").onsubmit = async e => {
     if (fotoCadastro) { try { const u = await enviarFoto("avatares", `${data.user.id}/foto-${Date.now()}.jpg`, fotoCadastro, 500); await sb.from("profiles").update({ foto_url: u }).eq("id", data.user.id); } catch {} }
     toast("Conta criada! Bem-vinda(o), " + dados.apelido);
   } else {
-    $$("#v-entrar .aba")[0].click(); f.reset(); $("#prevFotoCad").hidden = true;
+    f.reset(); $("#prevFotoCad").src = "logo.jpg"; window.scrollTo(0, 0);
     mostrarMsgEntrar("Quase lá! Enviamos um link de confirmação para " + (data.user?.email || "seu e-mail") + ". Depois de confirmar, entre aqui" + (fotoCadastro ? " e adicione sua foto em Minha conta." : "."));
   }
 };
@@ -357,7 +392,7 @@ async function aoMudarSessao(sessao) {
     st.perfil = perfil || { id: sessao.user.id, nome: "", apelido: "", email: sessao.user.email };
     st.admin = !!adm;
   }
-  $("#lnkConta").textContent = st.sessao ? (st.perfil?.apelido ? "Olá, " + st.perfil.apelido : "Minha conta") : "Entrar";
+  cabConta();
   $("#lnkAdmin").hidden = !st.admin;
   await carregarProdutos();
   let voltar = null; try { voltar = sessionStorage.getItem("stars_voltar"); } catch {}
@@ -383,13 +418,17 @@ function novaSenha() {
 }
 
 /* ---------- conta ---------- */
+function cabConta() {
+  $("#contaLinha1").textContent = st.sessao ? "Olá, " + (st.perfil?.apelido || "cliente") : "Olá, visitante";
+  $("#contaLinha2").textContent = st.sessao ? "Minha conta" : "Entre ou cadastre-se";
+}
 async function renderConta() {
   const p = st.perfil; if (!p) return;
   const f = $("#formPerfil");
   ["nome", "apelido", "email", "telefone", "rua", "numero", "complemento", "bairro", "cidade", "uf"].forEach(k => (f[k].value = p[k] || ""));
   f.cep.value = fmtCep(p.cep || "");
   $("#saudacao").textContent = p.apelido ? "Olá, " + p.apelido : "Minha conta";
-  $("#fotoPerfil").src = safeUrl(p.foto_url || "img/logo.jpg");
+  $("#fotoPerfil").src = safeUrl(p.foto_url || "logo.jpg");
   $("#removerFoto").hidden = !p.foto_url;
   if (!st.admin) { const { data } = await sb.rpc("existe_admin"); $("#virarAdmin").hidden = data !== false; } else $("#virarAdmin").hidden = true;
   const { data: peds } = await sb.from("orders").select("*").eq("user_id", st.sessao.user.id).order("created_at", { ascending: false });
@@ -405,7 +444,7 @@ $("#formPerfil").onsubmit = async e => {
   const { data, error } = await sb.from("profiles").upsert({ id: st.sessao.user.id, email: st.sessao.user.email, ...dados }).select().single();
   if (error) return toast("Não foi possível salvar. Tente de novo.");
   st.perfil = data; st.frete = null; renderCarrinho();
-  $("#lnkConta").textContent = "Olá, " + data.apelido; $("#saudacao").textContent = "Olá, " + data.apelido;
+  cabConta(); $("#saudacao").textContent = "Olá, " + data.apelido;
   toast("Dados salvos");
 };
 $("#inFotoPerfil").onchange = async e => {
@@ -458,8 +497,9 @@ function formProduto(p) {
   let arquivo = null;
   const c = abrirModal(`<h2>${p ? "Editar produto" : "Novo produto"}</h2>
     <form class="form" id="fProd">
-      <div class="foto-campo"><img class="prev-foto" id="pvProd" src="${esc(safeUrl(p ? foto(p) : "img/logo.jpg"))}" alt=""><label class="btn leve">Escolher foto<input type="file" accept="image/*" name="foto" hidden></label></div>
+      <div class="foto-campo"><img class="prev-foto" id="pvProd" src="${esc(safeUrl(p ? foto(p) : "logo.jpg"))}" alt=""><label class="btn leve">Escolher foto<input type="file" accept="image/*" name="foto" hidden></label></div>
       <label>Nome<input name="nome" required value="${esc(p?.nome)}"></label>
+      <label>Categoria<select name="categoria">${[...new Set([...CATS, p?.categoria].filter(Boolean))].map(c => `<option ${c === (p?.categoria || "Brincos") ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       <label>Descrição<textarea name="descricao">${esc(p?.descricao)}</textarea></label>
       <div class="duas"><label>Preço (R$)<input name="preco" inputmode="decimal" placeholder="Ex.: 35,00" value="${p?.preco != null ? esc(String(p.preco).replace(".", ",")) : ""}"></label>
       <label>Peso com embalagem (g)<input name="peso_g" type="number" min="1" required value="${esc(p?.peso_g ?? 30)}"></label></div>
@@ -474,7 +514,7 @@ function formProduto(p) {
     e.preventDefault(); const b = $("button.grande", f); b.disabled = true; $("#pErro", c).textContent = "";
     const precoTxt = f.preco.value.trim().replace(/\./g, "").replace(",", ".");
     if (precoTxt && isNaN(+precoTxt)) { $("#pErro", c).textContent = "Preço inválido."; b.disabled = false; return; }
-    const dados = { nome: f.nome.value.trim(), descricao: f.descricao.value.trim(), preco: precoTxt ? +(+precoTxt).toFixed(2) : null, peso_g: +f.peso_g.value || 30, estoque: f.estoque.value === "" ? null : +f.estoque.value, ordem: +f.ordem.value || 0, ativo: f.ativo.checked };
+    const dados = { categoria: f.categoria.value, nome: f.nome.value.trim(), descricao: f.descricao.value.trim(), preco: precoTxt ? +(+precoTxt).toFixed(2) : null, peso_g: +f.peso_g.value || 30, estoque: f.estoque.value === "" ? null : +f.estoque.value, ordem: +f.ordem.value || 0, ativo: f.ativo.checked };
     try {
       if (arquivo) dados.foto_url = await enviarFoto("produtos", `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`, arquivo, 1200);
       const r = p ? await sb.from("products").update(dados).eq("id", p.id) : await sb.from("products").insert(dados);
@@ -496,7 +536,7 @@ async function renderPedidosAdm() {
     const c = pf[o.user_id] || {}; const en = o.endereco || {};
     return `<div class="pedido-adm">
       <div class="cab" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Pedido nº ${esc(o.numero)} · ${new Date(o.created_at).toLocaleString("pt-BR")}</b><b>${brl(o.total)}</b></div>
-      <div style="display:flex;gap:10px;align-items:center"><img class="avatar" src="${esc(safeUrl(c.foto_url || "img/logo.jpg"))}" alt=""><span>${esc(c.nome || en.nome)} (${esc(c.apelido)}) · ${esc(c.email)} · ${esc(c.telefone || en.telefone || "")}</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><img class="avatar" src="${esc(safeUrl(c.foto_url || "logo.jpg"))}" alt=""><span>${esc(c.nome || en.nome)} (${esc(c.apelido)}) · ${esc(c.email)} · ${esc(c.telefone || en.telefone || "")}</span></div>
       <span>${o.itens.map(i => `${esc(i.qtd)}× ${esc(i.nome)} (${brl(i.preco)})`).join(", ")}</span>
       <span class="pequena">${esc(en.rua)}, ${esc(en.numero)}${en.complemento ? " — " + esc(en.complemento) : ""} · ${esc(en.bairro)} · ${esc(en.cidade)}-${esc(en.uf)} · CEP ${esc(fmtCep(en.cep))}</span>
       <span class="pequena">Frete: ${esc(o.frete_servico)} ${brl(o.frete_valor)} · ${esc(o.frete_prazo || "")}</span>
@@ -544,9 +584,30 @@ $("#formConfig").onsubmit = async e => {
   if (error) return toast("Não foi possível salvar.");
   st.config = { ...st.config, ...d }; atualizarZap(); toast("Configurações salvas");
 };
-function atualizarZap() { const n = soDig(st.config?.whatsapp); if (n) $("#zapRodape").href = "https://wa.me/" + n; }
+function atualizarZap() { const n = soDig(st.config?.whatsapp); if (n) ["#zapRodape", "#lnkEncomenda", "#btnBannerZap"].forEach(s => ($(s).href = "https://wa.me/" + n)); }
+
+/* ---------- banners ---------- */
+const trilho = $("#trilhoBanner"), nB = trilho.children.length;
+let bAtual = 0, bTimer;
+$("#pontos").innerHTML = [...trilho.children].map((_, i) => `<button aria-label="Banner ${i + 1}" data-b="${i}"></button>`).join("");
+function marcaPonto() { $$("#pontos button").forEach((b, i) => b.classList.toggle("on", i === bAtual)); }
+function irBanner(i) { bAtual = (i + nB) % nB; trilho.scrollTo({ left: trilho.clientWidth * bAtual, behavior: "smooth" }); marcaPonto(); }
+function autoBanner() {
+  clearInterval(bTimer);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) bTimer = setInterval(() => { if (!$("#v-loja").hidden && !document.hidden) irBanner(bAtual + 1); }, 6000);
+}
+trilho.addEventListener("scroll", () => { const i = Math.round(trilho.scrollLeft / trilho.clientWidth); if (i !== bAtual) { bAtual = i; marcaPonto(); } }, { passive: true });
+$("#bAnt").onclick = () => { irBanner(bAtual - 1); autoBanner(); };
+$("#bProx").onclick = () => { irBanner(bAtual + 1); autoBanner(); };
+$("#pontos").onclick = e => { const b = e.target.closest("[data-b]"); if (b) { irBanner(+b.dataset.b); autoBanner(); } };
+marcaPonto(); autoBanner();
+
+$("#ano").textContent = new Date().getFullYear();
+$("#rodCarrinho").addEventListener("click", e => { e.preventDefault(); abrirCarrinho(); });
+$("#abrirMenu").addEventListener("click", () => { const m = $("#menuCategorias"); m.scrollIntoView({ block: "nearest" }); $("a", m).focus(); });
 
 /* ---------- início ---------- */
+
 sb.from("loja_config").select("*").single().then(({ data }) => { st.config = data; atualizarZap(); });
 renderCarrinho();
 }

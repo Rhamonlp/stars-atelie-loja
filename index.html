@@ -3,126 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stars & Ateliê — Joias em micro crochê</title>
-<meta name="description" content="Brincos e pingentes artesanais em micro crochê feitos em Minaçu-GO. Envio para todo o Brasil pelos Correios.">
-<link rel="icon" href="img/logo.jpg">
+<title>Stars & Ateliê | Brincos em micro crochê</title>
+<meta name="description" content="Loja Stars & Ateliê: brincos e pingentes artesanais em micro crochê, feitos à mão em Minaçu-GO. Envio para todo o Brasil pelos Correios.">
+<link rel="icon" href="logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="topo">
-  <a class="marca" href="#loja" aria-label="Stars & Ateliê — início">
-    <img src="img/logo.jpg" alt="" width="48" height="48">
-    <span><b>Stars & Ateliê</b><small>arte em micro crochê</small></span>
-  </a>
-  <nav class="menu">
-    <a href="#loja">Loja</a>
-    <a href="#admin" id="lnkAdmin" hidden>Painel</a>
-    <a href="#conta" id="lnkConta">Entrar</a>
-    <button class="btn-carrinho" id="abrirCarrinho" aria-label="Abrir carrinho">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-      <span id="qtdCarrinho">0</span>
+<div class="aviso-topo">
+  <div class="aviso-trilho">
+    <span>🚚 Enviamos para todo o Brasil pelos Correios</span>
+    <span>✋ Peças feitas à mão em Minaçu-GO</span>
+    <span>💚 Pagamento via Pix</span>
+  </div>
+</div>
+
+<header class="cabecalho">
+  <div class="cab-linha">
+    <button class="icone so-cel" id="abrirMenu" aria-label="Abrir menu">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
+    <a class="logo" href="#loja" aria-label="Stars & Ateliê — página inicial">
+      <img src="logo.jpg" alt="" width="52" height="52">
+      <span>Stars <em>&</em> Ateliê</span>
+    </a>
+    <form class="busca" id="formBusca" role="search">
+      <input id="busca" type="search" placeholder="O que você está procurando?" aria-label="Buscar produtos">
+      <button aria-label="Buscar"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </form>
+    <div class="cab-acoes">
+      <a href="#conta" class="cab-conta" id="lnkConta">
+        <svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="so-desk"><small id="contaLinha1">Olá, visitante</small><b id="contaLinha2">Entre ou cadastre-se</b></span>
+      </a>
+      <button class="cab-carrinho" id="abrirCarrinho" aria-label="Abrir carrinho">
+        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L20 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/></svg>
+        <span class="bolha" id="qtdCarrinho">0</span>
+        <span class="so-desk"><small>Meu carrinho</small><b id="totalCab">R$ 0,00</b></span>
+      </button>
+    </div>
+  </div>
+  <nav class="categorias" id="menuCategorias" aria-label="Categorias">
+    <a href="#loja" data-cat="">Início</a>
+    <a href="#loja" data-cat="Brincos">Brincos</a>
+    <a href="#loja" data-cat="Pingentes">Pingentes</a>
+    <a href="#loja" data-cat="Colares">Colares</a>
+    <a href="https://wa.me/5562981933111" id="lnkEncomenda" target="_blank" rel="noopener">Encomenda personalizada</a>
+    <a href="#admin" id="lnkAdmin" class="destaque" hidden>Painel da loja</a>
   </nav>
 </header>
 
 <main>
   <!-- LOJA -->
   <section id="v-loja" class="vista">
-    <div class="hero">
-      <div class="hero-txt">
-        <p class="sobre">Minaçu-GO · envio para todo o Brasil</p>
-        <h1>Linha e agulha que viram joias</h1>
-        <p>Brincos e pingentes em micro crochê, leves na orelha, com metais em aço inoxidável. Cada peça é feita à mão, uma de cada vez.</p>
-        <form class="cep-rapido" id="formCepHero">
-          <label for="cepHero">Quanto custa o frete até você?</label>
-          <div class="linha">
-            <input id="cepHero" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
-            <button class="btn">Calcular</button>
+    <div class="banners" aria-label="Destaques">
+      <div class="trilho" id="trilhoBanner">
+        <div class="banner b1">
+          <div class="b-txt">
+            <span class="etiqueta">Coleção Flores</span>
+            <h1>Brincos em micro crochê, leves como uma flor</h1>
+            <p>Feitos à mão, um por um, com metais em aço inoxidável.</p>
+            <a href="#vitrine" class="btn">Ver produtos</a>
           </div>
-          <div id="resCepHero" class="res-frete" aria-live="polite"></div>
-        </form>
+          <img src="margarida.jpg" alt="Brinco margarida em micro crochê">
+        </div>
+        <div class="banner b2">
+          <div class="b-txt">
+            <span class="etiqueta">Mais pedido</span>
+            <h2>Girassol para iluminar o look</h2>
+            <p>Delicado, colorido e confortável o dia todo.</p>
+            <a href="#vitrine" class="btn">Comprar agora</a>
+          </div>
+          <img src="girassol.jpg" alt="Brinco girassol usado na orelha">
+        </div>
+        <div class="banner b3">
+          <div class="b-txt">
+            <span class="etiqueta">Sob encomenda</span>
+            <h2>Quer uma peça só sua?</h2>
+            <p>Escolha cores e formatos e a gente cria para você.</p>
+            <a href="https://wa.me/5562981933111" class="btn" id="btnBannerZap" target="_blank" rel="noopener">Falar no WhatsApp</a>
+          </div>
+          <img src="copo-de-leite.jpg" alt="Brinco copo-de-leite feito sob encomenda">
+        </div>
       </div>
-      <figure class="hero-foto">
-        <img src="img/colecao.jpg" alt="Brincos de rosa vermelha e girassol em micro crochê">
-      </figure>
+      <button class="seta ant" id="bAnt" aria-label="Banner anterior">‹</button>
+      <button class="seta prox" id="bProx" aria-label="Próximo banner">›</button>
+      <div class="pontos" id="pontos"></div>
     </div>
 
-    <div class="secao-titulo">
-      <h2>Peças disponíveis</h2>
-      <input id="busca" type="search" placeholder="Buscar peça…" aria-label="Buscar peça">
+    <ul class="beneficios">
+      <li><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17.5" r="1.8" fill="#fff" stroke="currentColor" stroke-width="1.6"/></svg><div><b>Envio para todo o Brasil</b><span>PAC e SEDEX pelos Correios</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v6M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.6L7 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Feito à mão</b><span>Cada peça é única</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><div><b>Compra segura</b><span>Acompanhe seu pedido na conta</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="m12 3 4 4-4 4-4-4zM12 13l4 4-4 4-4-4zM7 8l4 4-4 4-4-4zM17 8l4 4-4 4-4-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><div><b>Pagamento via Pix</b><span>Rápido e sem taxas</span></div></li>
+    </ul>
+
+    <div class="vitrine-topo" id="vitrine">
+      <div>
+        <h2 id="tituloVitrine">Todos os produtos</h2>
+        <span class="contagem" id="contagem"></span>
+      </div>
+      <label class="ordenar">Ordenar por
+        <select id="ordem">
+          <option value="destaque">Destaques</option>
+          <option value="menor">Menor preço</option>
+          <option value="maior">Maior preço</option>
+          <option value="nome">Nome (A–Z)</option>
+          <option value="novos">Mais recentes</option>
+        </select>
+      </label>
     </div>
-    <div id="grade" class="grade"><p class="vazio">Carregando peças…</p></div>
+    <div class="chips" id="chips"></div>
+    <div id="grade" class="grade"><p class="vazio">Carregando produtos…</p></div>
   </section>
 
   <!-- ENTRAR / CADASTRAR -->
   <section id="v-entrar" class="vista" hidden>
-    <div class="cartao estreito">
-      <div class="abas" role="tablist">
-        <button role="tab" class="aba ativa" data-aba="login">Entrar</button>
-        <button role="tab" class="aba" data-aba="cadastro">Criar conta</button>
+    <nav class="migalha"><a href="#loja">Início</a> › Minha conta</nav>
+    <div class="entrar-grade">
+      <div class="caixa">
+        <h2>Já sou cliente</h2>
+        <p id="msgEntrar" class="aviso" hidden></p>
+        <form id="formLogin" class="form">
+          <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+          <label>Senha<input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>
+          <button class="btn grande">Entrar</button>
+          <button type="button" class="link" id="esqueciSenha">Esqueci minha senha</button>
+        </form>
       </div>
-      <p id="msgEntrar" class="aviso" hidden></p>
-
-      <form id="formLogin" class="form">
-        <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
-        <label>Senha<input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>
-        <button class="btn grande">Entrar</button>
-        <button type="button" class="link" id="esqueciSenha">Esqueci minha senha</button>
-      </form>
-
-      <form id="formCadastro" class="form" hidden>
-        <div class="foto-campo">
-          <img id="prevFotoCad" class="avatar grande" src="" alt="" hidden>
-          <label class="btn leve">Foto (opcional)<input type="file" name="foto" accept="image/*" hidden></label>
-        </div>
-        <div class="duas">
-          <label>Nome completo<input name="nome" required autocomplete="name"></label>
-          <label>Apelido<input name="apelido" required placeholder="Como quer ser chamada(o)"></label>
-        </div>
-        <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
-        <label>Senha<input type="password" name="senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
-        <label>Telefone / WhatsApp<input name="telefone" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000"></label>
-        <fieldset class="endereco">
-          <legend>Endereço de entrega</legend>
+      <div class="caixa">
+        <h2>Quero me cadastrar</h2>
+        <form id="formCadastro" class="form">
+          <div class="foto-campo">
+            <img id="prevFotoCad" class="avatar grande" src="logo.jpg" alt="">
+            <label class="btn contorno pequeno">Adicionar foto (opcional)<input type="file" name="foto" accept="image/*" hidden></label>
+          </div>
           <div class="duas">
-            <label>CEP<input name="cep" required inputmode="numeric" maxlength="9" class="cep-auto"></label>
-            <label>Número<input name="numero" required></label>
+            <label>Nome completo *<input name="nome" required autocomplete="name"></label>
+            <label>Apelido *<input name="apelido" required placeholder="Como quer ser chamada(o)"></label>
           </div>
-          <label>Rua<input name="rua" required></label>
-          <label>Complemento<input name="complemento"></label>
-          <div class="tres">
-            <label>Bairro<input name="bairro" required></label>
-            <label>Cidade<input name="cidade" required></label>
-            <label>UF<input name="uf" required maxlength="2"></label>
+          <div class="duas">
+            <label>E-mail *<input type="email" name="email" required autocomplete="email"></label>
+            <label>Senha *<input type="password" name="senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
           </div>
-        </fieldset>
-        <button class="btn grande">Criar minha conta</button>
-      </form>
+          <label>Celular / WhatsApp<input name="telefone" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000"></label>
+          <fieldset class="endereco">
+            <legend>Endereço de entrega</legend>
+            <div class="duas">
+              <label>CEP *<input name="cep" required inputmode="numeric" maxlength="9" class="cep-auto"></label>
+              <label>Número *<input name="numero" required></label>
+            </div>
+            <label>Rua *<input name="rua" required></label>
+            <label>Complemento<input name="complemento"></label>
+            <div class="tres">
+              <label>Bairro *<input name="bairro" required></label>
+              <label>Cidade *<input name="cidade" required></label>
+              <label>UF *<input name="uf" required maxlength="2"></label>
+            </div>
+          </fieldset>
+          <button class="btn grande">Criar minha conta</button>
+        </form>
+      </div>
     </div>
   </section>
 
   <!-- CONTA -->
   <section id="v-conta" class="vista" hidden>
+    <nav class="migalha"><a href="#loja">Início</a> › Minha conta</nav>
     <div class="conta-grade">
-      <form id="formPerfil" class="cartao form">
+      <form id="formPerfil" class="caixa form">
         <div class="perfil-topo">
           <img id="fotoPerfil" class="avatar grande" alt="">
           <div>
             <h2 id="saudacao">Minha conta</h2>
-            <label class="btn leve pequeno">Trocar foto<input type="file" id="inFotoPerfil" accept="image/*" hidden></label>
+            <label class="btn contorno pequeno">Trocar foto<input type="file" id="inFotoPerfil" accept="image/*" hidden></label>
             <button type="button" class="link" id="removerFoto">Remover foto</button>
           </div>
         </div>
+        <h3>Meus dados</h3>
         <div class="duas">
           <label>Nome completo<input name="nome" required></label>
           <label>Apelido<input name="apelido" required></label>
         </div>
-        <label>E-mail<input name="email" disabled></label>
-        <label>Telefone / WhatsApp<input name="telefone" inputmode="tel"></label>
+        <div class="duas">
+          <label>E-mail<input name="email" disabled></label>
+          <label>Celular / WhatsApp<input name="telefone" inputmode="tel"></label>
+        </div>
         <fieldset class="endereco">
           <legend>Endereço de entrega</legend>
           <div class="duas">
@@ -138,15 +207,15 @@
           </div>
         </fieldset>
         <div class="acoes">
-          <button class="btn">Salvar dados</button>
-          <button type="button" class="btn leve" id="sair">Sair</button>
+          <button class="btn">Salvar alterações</button>
+          <button type="button" class="btn contorno" id="sair">Sair da conta</button>
         </div>
         <div id="virarAdmin" class="aviso" hidden>
           A loja ainda não tem administradora. Se esta é a conta da dona da loja, ative o painel:
           <button type="button" class="btn pequeno" id="btnVirarAdmin">Ativar painel de administração</button>
         </div>
       </form>
-      <div class="cartao">
+      <div class="caixa">
         <h2>Meus pedidos</h2>
         <div id="meusPedidos"><p class="vazio">Nenhum pedido ainda.</p></div>
       </div>
@@ -155,85 +224,109 @@
 
   <!-- ADMIN -->
   <section id="v-admin" class="vista" hidden>
-    <div class="secao-titulo">
-      <h2>Painel da loja</h2>
-      <div class="abas" role="tablist">
-        <button class="aba ativa" data-adm="produtos">Produtos</button>
-        <button class="aba" data-adm="pedidos">Pedidos</button>
-        <button class="aba" data-adm="frete">Frete</button>
-        <button class="aba" data-adm="config">Pagamento</button>
+    <nav class="migalha"><a href="#loja">Início</a> › Painel da loja</nav>
+    <div class="admin-grade">
+      <aside class="admin-menu">
+        <h2>Painel</h2>
+        <button class="adm-aba ativa" data-adm="produtos">Produtos</button>
+        <button class="adm-aba" data-adm="pedidos">Pedidos</button>
+        <button class="adm-aba" data-adm="frete">Tabela de frete</button>
+        <button class="adm-aba" data-adm="config">Pagamento e contato</button>
+      </aside>
+      <div>
+        <div id="adm-produtos" class="adm-painel">
+          <div class="adm-topo"><h3>Produtos</h3><button class="btn" id="novoProduto">+ Novo produto</button></div>
+          <div id="listaAdm" class="lista-adm"></div>
+        </div>
+        <div id="adm-pedidos" class="adm-painel" hidden>
+          <div class="adm-topo"><h3>Pedidos</h3></div>
+          <div id="pedidosAdm"></div>
+        </div>
+        <div id="adm-frete" class="adm-painel" hidden>
+          <div class="adm-topo"><h3>Tabela de frete</h3></div>
+          <p class="nota">Sem contrato com os Correios, o frete é calculado por esta tabela (saindo de Minaçu-GO, pacote de até 300 g). Ajuste os valores conforme o que você paga na agência. Com contrato, configure as credenciais no Supabase e o site passa a usar a API oficial dos Correios automaticamente.</p>
+          <div class="scroll"><table class="tabela" id="tabFrete">
+            <thead><tr><th>Região</th><th>PAC (R$)</th><th>Prazo PAC</th><th>SEDEX (R$)</th><th>Prazo SEDEX</th><th>+ a cada 100 g</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <button class="btn" id="salvarFrete">Salvar tabela</button>
+        </div>
+        <div id="adm-config" class="adm-painel" hidden>
+          <div class="adm-topo"><h3>Pagamento e contato</h3></div>
+          <form id="formConfig" class="caixa form">
+            <label>WhatsApp da loja (com DDI e DDD)<input name="whatsapp" inputmode="numeric" required></label>
+            <label>Chave Pix (aparece para a cliente ao finalizar)<input name="chave_pix"></label>
+            <label>CEP de origem dos envios<input name="cep_origem" inputmode="numeric" maxlength="9" required></label>
+            <button class="btn">Salvar</button>
+          </form>
+        </div>
       </div>
-    </div>
-
-    <div id="adm-produtos" class="adm-painel">
-      <button class="btn" id="novoProduto">+ Adicionar produto</button>
-      <div id="listaAdm" class="lista-adm"></div>
-    </div>
-
-    <div id="adm-pedidos" class="adm-painel" hidden>
-      <div id="pedidosAdm"></div>
-    </div>
-
-    <div id="adm-frete" class="adm-painel" hidden>
-      <p class="nota">Sem contrato com os Correios, o frete é calculado por esta tabela (saindo de Minaçu-GO, pacote de até 300 g). Ajuste os valores conforme o que você paga na agência. Com contrato, configure as credenciais no Supabase e o site passa a usar a API oficial dos Correios automaticamente.</p>
-      <div class="scroll"><table class="tabela" id="tabFrete">
-        <thead><tr><th>Região</th><th>PAC (R$)</th><th>Prazo PAC</th><th>SEDEX (R$)</th><th>Prazo SEDEX</th><th>+ a cada 100 g</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <button class="btn" id="salvarFrete">Salvar tabela</button>
-    </div>
-
-    <div id="adm-config" class="adm-painel" hidden>
-      <form id="formConfig" class="cartao form estreito">
-        <label>WhatsApp da loja (com DDI e DDD)<input name="whatsapp" inputmode="numeric" required></label>
-        <label>Chave Pix (aparece para a cliente ao finalizar)<input name="chave_pix"></label>
-        <label>CEP de origem dos envios<input name="cep_origem" inputmode="numeric" maxlength="9" required></label>
-        <button class="btn">Salvar</button>
-      </form>
     </div>
   </section>
 </main>
 
 <footer class="rodape">
-  <img src="img/logo.jpg" alt="" width="56" height="56">
-  <p><b>Stars & Ateliê</b> · Minaçu-GO<br>Encomendas e peças personalizadas: <a id="zapRodape" href="https://wa.me/5562981933111">WhatsApp (62) 98193-3111</a> · <a href="https://www.instagram.com/stars.atelie_/">@stars.atelie_</a></p>
+  <div class="rod-grade">
+    <div>
+      <a class="logo claro" href="#loja"><img src="logo.jpg" alt="" width="48" height="48"><span>Stars <em>&</em> Ateliê</span></a>
+      <p>Transformo linha e agulha em joias artesanais para pessoas que valorizam o único.</p>
+    </div>
+    <div>
+      <h4>Atendimento</h4>
+      <a id="zapRodape" href="https://wa.me/5562981933111" target="_blank" rel="noopener">WhatsApp: (62) 98193-3111</a>
+      <a href="https://www.instagram.com/stars.atelie_/" target="_blank" rel="noopener">Instagram: @stars.atelie_</a>
+      <span>Minaçu-GO</span>
+    </div>
+    <div>
+      <h4>Minha conta</h4>
+      <a href="#conta">Meus pedidos</a>
+      <a href="#conta">Meus dados</a>
+      <a href="#" id="rodCarrinho">Meu carrinho</a>
+    </div>
+    <div>
+      <h4>Pagamento e envio</h4>
+      <span class="selo-pg">PIX</span>
+      <span class="selo-pg">Correios · PAC · SEDEX</span>
+    </div>
+  </div>
+  <p class="copy">© <span id="ano"></span> Stars & Ateliê · Todos os direitos reservados</p>
 </footer>
 
 <!-- CARRINHO -->
 <aside id="carrinho" class="gaveta" aria-label="Carrinho" hidden>
   <div class="gaveta-topo">
-    <h2>Seu carrinho</h2>
+    <h2>Meu carrinho</h2>
     <button class="fechar" data-fechar aria-label="Fechar">×</button>
   </div>
   <div id="itensCarrinho" class="itens"></div>
   <div class="gaveta-pe" id="peCarrinho">
-    <form id="formCepCarrinho" class="cep-rapido">
-      <label for="cepCarrinho">CEP de entrega</label>
+    <form id="formCepCarrinho" class="cep-form">
+      <label for="cepCarrinho">Calcular frete</label>
       <div class="linha">
-        <input id="cepCarrinho" inputmode="numeric" placeholder="00000-000" maxlength="9">
-        <button class="btn leve">Calcular frete</button>
+        <input id="cepCarrinho" inputmode="numeric" placeholder="Digite seu CEP" maxlength="9">
+        <button class="btn contorno">OK</button>
       </div>
+      <a class="pequena" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
     </form>
     <div id="opcoesFrete" class="opcoes-frete" aria-live="polite"></div>
     <dl class="totais">
-      <div><dt>Produtos</dt><dd id="tSub">R$ 0,00</dd></div>
+      <div><dt>Subtotal</dt><dd id="tSub">R$ 0,00</dd></div>
       <div><dt>Frete</dt><dd id="tFrete">—</dd></div>
       <div class="total"><dt>Total</dt><dd id="tTotal">R$ 0,00</dd></div>
     </dl>
     <button class="btn grande" id="finalizar">Finalizar compra</button>
+    <button class="link centro" data-fechar>Continuar comprando</button>
     <p id="msgCarrinho" class="erro" aria-live="polite"></p>
   </div>
 </aside>
 <div id="veu" class="veu" hidden></div>
 
-<!-- MODAIS -->
 <div id="modal" class="modal" hidden role="dialog" aria-modal="true">
   <div class="modal-caixa" id="modalCaixa"></div>
 </div>
-
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="vendor/supabase.js"></script>
+<script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

@@ -16,8 +16,10 @@ Alternativa sem GitHub: instale a Vercel CLI (`npm i -g vercel`), entre nesta pa
 ## Primeiro acesso da administradora
 Crie sua conta no site, abra **Minha conta** e clique em **Ativar painel de administração**. O botão só funciona uma vez: a primeira conta que ativar vira a dona da loja. Faça isso logo após publicar.
 
-## Frete
-A função `frete` (Supabase Edge Function) consulta o endereço pelo ViaCEP e:
-- com contrato Correios: usa a API oficial de preço e prazo. Configure em Supabase → Edge Functions → Secrets:
-  `CORREIOS_USUARIO`, `CORREIOS_CODIGO_ACESSO`, `CORREIOS_CARTAO_POSTAGEM` (opcionais: `CORREIOS_COD_PAC`, `CORREIOS_COD_SEDEX`).
-- sem contrato: usa a tabela de estimativa por região, editável no Painel → Frete.
+## Frete (Frenet)
+A função `frete` (Supabase Edge Function) consulta o endereço pelo ViaCEP e cota o frete na Frenet.
+1. Crie a conta em painel.frenet.com.br e ative as transportadoras que quer usar.
+2. Copie o Token em Dados Cadastrais.
+3. No Supabase: Edge Functions → Secrets → adicione `FRENET_TOKEN` com o token.
+   Opcional: `FRENET_COMPRIMENTO`, `FRENET_LARGURA`, `FRENET_ALTURA` (cm da caixa; padrão 16 × 11 × 4).
+Sem o token (ou se a Frenet falhar), o site usa a tabela de estimativa do Painel → Tabela de frete.

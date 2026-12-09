@@ -128,7 +128,7 @@ function verProduto(id) {
   }
   const inp = $("#mCepIn", c); mascaraCep(inp);
   if (st.perfil?.cep) inp.value = fmtCep(st.perfil.cep);
-  $("#mCep", c).onsubmit = e => { e.preventDefault(); freteSimples(inp.value, p.peso_g * qtd, $("#mCepRes", c)); };
+  $("#mCep", c).onsubmit = e => { e.preventDefault(); freteSimples(inp.value, p.peso_g * qtd, $("#mCepRes", c), (+p.preco || 0) * qtd); };
 }
 
 /* ---------- carrinho ---------- */
@@ -173,7 +173,7 @@ function renderOpcoesFrete() {
   const box = $("#opcoesFrete");
   if (!st.frete) { box.innerHTML = ""; return; }
   const f = st.frete;
-  box.innerHTML = `<span class="pequena">Entrega em ${esc(f.endereco.cidade)}-${esc(f.endereco.uf)}${f.estimativa ? " · valores estimados" : " · Correios"}</span>` +
+  box.innerHTML = `<span class="pequena">Entrega em ${esc(f.endereco.cidade)}-${esc(f.endereco.uf)}${f.estimativa ? " · valores estimados" : " · cotação Frenet"}</span>` +
     f.opcoes.map((o, i) => `<label class="opcao"><input type="radio" name="frete" value="${i}" ${f.escolhido === o ? "checked" : ""}> ${esc(o.servico)} <span class="pequena">${esc(o.prazo)}</span><span class="v">${brl(o.valor)}</span></label>`).join("");
 }
 $("#opcoesFrete").addEventListener("change", e => {
@@ -193,10 +193,10 @@ $("#carrinho").addEventListener("click", e => { if (e.target.closest("[data-fech
 /* ---------- frete ---------- */
 function mascaraCep(inp) { inp.addEventListener("input", () => (inp.value = fmtCep(inp.value))); }
 mascaraCep($("#cepCarrinho"));
-async function consultarFrete(cep, peso) {
+async function consultarFrete(cep, peso, valor = 0) {
   const d = soDig(cep);
   if (d.length !== 8) throw new Error("Digite um CEP com 8 números.");
-  const { data, error } = await sb.functions.invoke("frete", { body: { cep: d, peso_g: peso } });
+  const { data, error } = await sb.functions.invoke("frete", { body: { cep: d, peso_g: peso, valor } });
   if (error) {
     let msg = "Não foi possível calcular o frete agora.";
     try { const j = await error.context.json(); if (j.erro) msg = j.erro; } catch {}
@@ -204,10 +204,10 @@ async function consultarFrete(cep, peso) {
   }
   return data;
 }
-async function freteSimples(cep, peso, out) {
+async function freteSimples(cep, peso, out, valor = 0) {
   out.innerHTML = `<span class="pequena">Calculando…</span>`;
   try {
-    const r = await consultarFrete(cep, peso + 80);
+    const r = await consultarFrete(cep, peso + 80, valor);
     out.innerHTML = `<span class="pequena">Para ${esc(r.endereco.cidade)}-${esc(r.endereco.uf)}${r.estimativa ? " (estimativa)" : ""}</span><ul>` +
       r.opcoes.map(o => `<li><span>${esc(o.servico)} · ${esc(o.prazo)}</span><b>${brl(o.valor)}</b></li>`).join("") + "</ul>";
   } catch (e) { out.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
@@ -216,7 +216,7 @@ $("#formCepCarrinho").onsubmit = async e => {
   e.preventDefault(); $("#msgCarrinho").textContent = "";
   $("#opcoesFrete").innerHTML = `<span class="pequena">Calculando…</span>`;
   try {
-    const r = await consultarFrete($("#cepCarrinho").value, pesoTotal());
+    const r = await consultarFrete($("#cepCarrinho").value, pesoTotal(), subtotal());
     st.frete = { ...r, cep: soDig($("#cepCarrinho").value) };
     st.frete.escolhido = st.frete.opcoes[0];
     renderCarrinho();
@@ -242,7 +242,7 @@ $("#finalizar").onclick = async () => {
   if (!st.frete || st.frete.cep !== cepPerfil) {
     $("#cepCarrinho").value = fmtCep(cepPerfil);
     try {
-      const r = await consultarFrete(cepPerfil, pesoTotal());
+      const r = await consultarFrete(cepPerfil, pesoTotal(), subtotal());
       const antes = st.frete?.escolhido?.servico;
       st.frete = { ...r, cep: cepPerfil };
       st.frete.escolhido = st.frete.opcoes.find(o => o.servico === antes) || st.frete.opcoes[0];
@@ -258,7 +258,7 @@ function revisarPedido() {
       <div><b>Entregar para ${esc(p.nome)}</b><br><span>${esc(p.rua)}, ${esc(p.numero)}${p.complemento ? " — " + esc(p.complemento) : ""}<br>${esc(p.bairro)} · ${esc(p.cidade)}-${esc(p.uf)} · CEP ${esc(fmtCep(p.cep))}</span><br><a href="#conta" id="rvEnd">Alterar endereço</a></div>
       <div>${itens.map(i => `<div class="totais"><div><dt>${i.q}× ${esc(i.p.nome)}</dt><dd>${brl(i.p.preco * i.q)}</dd></div></div>`).join("")}</div>
       <div class="opcoes-frete">${f.opcoes.map((o, i) => `<label class="opcao"><input type="radio" name="rvFrete" value="${i}" ${f.escolhido === o ? "checked" : ""}> ${esc(o.servico)} <span class="pequena">${esc(o.prazo)}</span><span class="v">${brl(o.valor)}</span></label>`).join("")}</div>
-      ${f.estimativa ? `<p class="pequena">O frete é uma estimativa; se o valor final dos Correios for diferente, a loja avisa antes do envio.</p>` : ""}
+      ${f.estimativa ? `<p class="pequena">O frete é uma estimativa; se o valor final do envio for diferente, a loja avisa antes do envio.</p>` : ""}
       <dl class="totais"><div><dt>Produtos</dt><dd>${brl(sub)}</dd></div><div><dt>Frete</dt><dd id="rvF">${brl(f.escolhido.valor)}</dd></div><div class="total"><dt>Total</dt><dd id="rvT">${brl(sub + f.escolhido.valor)}</dd></div></dl>
       <button class="btn grande" id="rvOk">Confirmar pedido</button><p class="erro" id="rvErro"></p>
     </div>`);

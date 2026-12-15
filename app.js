@@ -630,7 +630,6 @@ marcaPonto(); autoBanner();
 
 $("#ano").textContent = new Date().getFullYear();
 $("#rodCarrinho").addEventListener("click", e => { e.preventDefault(); abrirCarrinho(); });
-$("#abrirMenu").addEventListener("click", () => { const m = $("#menuCategorias"); m.scrollIntoView({ block: "nearest" }); $("a", m).focus(); });
 
 /* ---------- início ---------- */
 
